@@ -182,3 +182,14 @@ footer .tag{font-family:'Inter',sans-serif;font-weight:600;color:#f3dde3}
 footer .fine{color:#d9b7c1;font-weight:400}
 .order-sheet{border-radius:20px;border:1px solid var(--line)}
 @media(max-width:900px){.hero{padding-top:84px}.trust-item{padding:24px 18px}}
+
+
+/* Hero photo grid fix */
+.nav-wa{color:#fff!important}
+.nav-wa svg{fill:#fff}
+.collage figure{position:relative!important;inset:auto!important;top:auto!important;left:auto!important;right:auto!important;bottom:auto!important;width:auto!important;height:auto!important;transform:none!important;margin:0!important;box-shadow:none!important;border:1px solid var(--line);border-radius:18px;overflow:hidden;background:#fff}
+.collage figure img{width:100%!important;height:100%!important;object-fit:cover;display:block}
+.collage .c1{grid-row:span 2}
+.collage .c2,.collage .c3{aspect-ratio:4/3}
+.collage .cod-badge{transform:none!important;position:static!important}
+.cat-head h3{font-style:normal}
