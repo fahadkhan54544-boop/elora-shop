@@ -1,0 +1,48 @@
+name: Build Elora site
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch live site and rename branding to Elora
+        run: |
+          curl -fsSL "https://velora-shop-pk.netlify.app/" -o /tmp/source.html
+          python3 - <<'PY'
+          import re
+          html = open('/tmp/source.html', encoding='utf-8', errors='ignore').read()
+          html = re.sub(r'<a[^>]*productsbyvelora@gmail\.com[^>]*>.*?</a>', '', html, flags=re.I|re.S)
+          html = html.replace('productsbyvelora@gmail.com', '')
+          html = html.replace('velora-shop-pk.netlify.app', 'elora-shop.vercel.app')
+          html = html.replace('VELORA', 'ELORA').replace('Velora', 'Elora').replace('velora', 'elora')
+          logo = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='800' height='520' viewBox='0 0 800 520'%3E%3Crect width='800' height='520' rx='48' fill='%23fbe7ef'/%3E%3Ctext x='400' y='255' font-family='Georgia,serif' font-size='118' letter-spacing='14' fill='%23a63d5f' text-anchor='middle'%3EELORA%3C/text%3E%3Ctext x='400' y='335' font-family='Georgia,serif' font-size='34' letter-spacing='6' fill='%23c46a86' text-anchor='middle'%3EEVERYDAY ESSENTIALS%3C/text%3E%3C/svg%3E"
+          def logo_img(m):
+              tag = m.group(0)
+              cls = re.search(r'class="([^"]*)"', tag)
+              clsattr = ' class="' + cls.group(1) + '"' if cls else ''
+              return '<img src="' + logo + '" alt="Elora logo"' + clsattr + ' style="max-width:280px;width:100%;height:auto;border-radius:24px">'
+          html = re.sub(r'<img[^>]*alt="Elora logo[^"]*"[^>]*>', logo_img, html, flags=re.I)
+          html = re.sub(r'<img[^>]*alt="Elora"[^>]*>', logo_img, html, flags=re.I)
+          html = re.sub(r'<iframe[^>]*netlify[^>]*>.*?</iframe>', '', html, flags=re.I|re.S)
+          html = re.sub(r'<script[^>]*netlify[^>]*>.*?</script>', '', html, flags=re.I|re.S)
+          html = re.sub(r'Powered by Netlify', '', html, flags=re.I)
+          fav = '<link rel="icon" href="' + logo + '">'
+          if '</head>' in html:
+              html = html.replace('</head>', fav + '</head>', 1)
+          open('index.html', 'w', encoding='utf-8').write(html)
+          print('bytes', len(html))
+          print('velora left', html.lower().count('velora'))
+          print('markaz', html.lower().count('markaz'), 'incart', html.lower().count('incart'))
+          print('order now count', html.count('Order Now'))
+          PY
+      - name: Commit renamed site
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html
+          git diff --cached --quiet || git commit -m "Deploy Elora renamed shop site"
+          git push
+
+#
