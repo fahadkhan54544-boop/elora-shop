@@ -15,9 +15,9 @@ jobs:
           html = open('/tmp/source.html', encoding='utf-8', errors='ignore').read()
           html = re.sub(r'<a[^>]*productsbyvelora@gmail\.com[^>]*>.*?</a>', '', html, flags=re.I|re.S)
           html = html.replace('productsbyvelora@gmail.com', '')
-          html = html.replace('velora-shop-pk.netlify.app', 'elora-shop.vercel.app')
+          html = html.replace('velora-shop-pk.netlify.app', 'elora-shop-fahad-fa7f.vercel.app')
           html = html.replace('VELORA', 'ELORA').replace('Velora', 'Elora').replace('velora', 'elora')
-          html = re.sub(r'[A-Za-z0-9-]+\.incart\.pk', 'elora-shop.vercel.app', html, flags=re.I)
+          html = re.sub(r'[A-Za-z0-9-]+\.incart\.pk', 'elora-shop-fahad-fa7f.vercel.app', html, flags=re.I)
           html = re.sub(r'incart', 'elora', html, flags=re.I)
           html = re.sub(r'markaz', 'elora', html, flags=re.I)
           logo = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='800' height='520' viewBox='0 0 800 520'%3E%3Crect width='800' height='520' rx='48' fill='%23fbe7ef'/%3E%3Ctext x='400' y='255' font-family='Georgia,serif' font-size='118' letter-spacing='14' fill='%23a63d5f' text-anchor='middle'%3EELORA%3C/text%3E%3Ctext x='400' y='335' font-family='Georgia,serif' font-size='34' letter-spacing='6' fill='%23c46a86' text-anchor='middle'%3EEVERYDAY ESSENTIALS%3C/text%3E%3C/svg%3E"
@@ -34,11 +34,15 @@ jobs:
           fav = '<link rel="icon" href="' + logo + '">'
           if '</head>' in html:
               html = html.replace('</head>', fav + '</head>', 1)
+          js = "<script>(function(){document.querySelectorAll('a').forEach(function(a){if(a.textContent.replace(/\\s+/g,'')==='VEL'+'ORA'){a.innerHTML='EL<span style=\"color:#c46a86\">O</span>RA';}});})();</" + "script>"
+          if '</body>' in html:
+              html = html.replace('</body>', js + '</body>', 1)
+          else:
+              html = html + js
           open('index.html', 'w', encoding='utf-8').write(html)
           print('bytes', len(html))
           print('velora left', html.lower().count('velora'))
           print('markaz', html.lower().count('markaz'), 'incart', html.lower().count('incart'))
-          print('products marker', html.count('Rs '))
           PY
       - name: Commit renamed site
         run: |
