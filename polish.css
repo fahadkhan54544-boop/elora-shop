@@ -117,7 +117,7 @@ footer img{max-width:190px;border-radius:12px}
 .field input:focus,.field select:focus,.field textarea:focus{border-color:var(--rose);box-shadow:0 0 0 3px rgba(196,106,134,.18)}
 .order-summary{background:#fdf3f5;border:1px solid var(--line);border-radius:14px;font-weight:500}
 .order-summary b{font-family:'Inter',sans-serif;color:var(--ink);font-weight:800}
-.order-summary::after{content:'Cash on Delivery \2014 pay in cash only when your parcel arrives. Delivery charges are confirmed on WhatsApp before dispatch.';display:block;margin-top:10px;font-weight:700;color:var(--rose-deep);line-height:1.55}
+.order-summary::after{content:'Cash on Delivery — pay in cash only when your parcel arrives. Delivery charges are confirmed on WhatsApp before dispatch.';display:block;margin-top:10px;font-weight:700;color:var(--rose-deep);line-height:1.55}
 .order-send{background:var(--wa);border-radius:12px;font-weight:800;box-shadow:none}
 .order-send:hover{transform:none;background:#0f7a3e}
 .float-wa{animation:none;border-radius:999px;font-weight:700;box-shadow:0 10px 28px rgba(18,140,74,.32)}
