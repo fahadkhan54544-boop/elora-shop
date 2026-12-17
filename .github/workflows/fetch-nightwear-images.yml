@@ -1,0 +1,33 @@
+name: Fetch nightwear images
+on:
+  push:
+    paths: ['.github/workflows/fetch-nightwear-images.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download product photos
+        run: |
+          mkdir -p images
+          base='https://static.markaz.app/markazimageupload/public/uploads/products'
+          curl -fL "$base/728438.webp" -o images/elora-night-red-bow.webp
+          curl -fL "$base/730661.webp" -o images/elora-night-pink-floral.webp
+          curl -fL "$base/722985.webp" -o images/elora-night-pink-bow.webp
+          curl -fL "$base/694755.webp" -o images/elora-night-white-floral.webp
+          curl -fL "$base/692099.webp" -o images/elora-night-black-bow-leopard.webp
+          curl -fL "$base/722995.webp" -o images/elora-night-red-white-bow.webp
+          curl -fL "$base/692092.webp" -o images/elora-night-hello-kitty.webp
+          curl -fL "$base/692111.webp" -o images/elora-night-blue-floral-leopard.webp
+          ls -la images
+          file images/*
+      - name: Commit photos
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add images
+          git diff --cached --quiet || git commit -m 'Add printed pajama night suit photos'
+          git push
