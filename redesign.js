@@ -133,3 +133,143 @@
   sticky.querySelector('.sticky-wa').href = waHref;
   document.body.appendChild(sticky);
 })();
+
+
+/* Category pages: clear tabs at the top of the shop. Selecting a
+   category shows ONLY that category; All shows every product.
+   Products, prices, photos and WhatsApp ordering are untouched. */
+(function () {
+  'use strict';
+  var sections = [].slice.call(document.querySelectorAll('#catalog .cat'));
+  if (!sections.length) sections = [].slice.call(document.querySelectorAll('.cat'));
+  var nav = document.querySelector('.cat-nav');
+  if (!sections.length || !nav) return;
+  function slug(s) {
+    return String(s || '').toLowerCase().replace(/&/g, 'and')
+      .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+  }
+  var aliases = {
+    'shapewear': 'shapewear-and-socks',
+    'shapewear-socks': 'shapewear-and-socks',
+    'socks': 'shapewear-and-socks',
+    'bra-blouse': 'bra-blouses',
+    'cami': 'camisoles',
+    'camisole': 'camisoles'
+  };
+  var cats = sections.map(function (sec) {
+    var h = sec.querySelector('.cat-head h3, h3');
+    var name = h ? h.textContent.trim() : sec.id;
+    var id = slug(name);
+    sec.setAttribute('data-category', id);
+    if (sec.id) aliases[slug(sec.id)] = id;
+    return { id: id, name: name, sec: sec, count: sec.querySelectorAll('.card').length };
+  });
+  var total = cats.reduce(function (n, c) { return n + c.count; }, 0);
+  var originalTitle = document.title;
+  var css = [
+    '.cat[hidden]{display:none!important}',
+    '.cat-nav{position:sticky;top:58px;z-index:45;display:flex;flex-wrap:wrap;justify-content:center;gap:10px;padding:14px;background:rgba(255,255,255,.97);border:1px solid #f3dde3;border-radius:20px;box-shadow:0 10px 28px rgba(160,60,90,.10);margin-bottom:14px}',
+    '.cat-tab{appearance:none;border:1.5px solid #e8b7c6;background:#fff;color:#7a2445;min-height:48px;padding:11px 18px;border-radius:999px;font:inherit;font-weight:700;font-size:.96rem;cursor:pointer;display:inline-flex;align-items:center;gap:8px;transition:all .18s ease}',
+    '.cat-tab:hover{border-color:#c2185b;color:#a4134d;transform:translateY(-1px);box-shadow:0 8px 18px rgba(194,24,91,.14)}',
+    '.cat-tab:focus-visible{outline:3px solid rgba(194,24,91,.35);outline-offset:2px}',
+    '.cat-tab.is-active{background:linear-gradient(135deg,#c2185b,#8e0f45);border-color:#a4134d;color:#fff;box-shadow:0 10px 22px rgba(164,19,77,.28)}',
+    '.cat-count{display:inline-flex;align-items:center;justify-content:center;min-width:26px;height:24px;padding:0 7px;border-radius:999px;background:#fff0f4;color:#a4134d;font-size:.78rem;font-weight:800}',
+    '.cat-tab.is-active .cat-count{background:rgba(255,255,255,.24);color:#fff}',
+    '.cat-status{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin:0 0 8px;padding:13px 16px;background:#fff5f7;border:1px solid #f3dde3;border-radius:16px;color:#6b3a4b;font-weight:700}',
+    '.cat-back{display:none;appearance:none;border:1.5px solid #c2185b;background:#fff;color:#a4134d;min-height:44px;padding:10px 16px;border-radius:999px;font:inherit;font-weight:800;cursor:pointer}',
+    '.cat-back:hover{background:#c2185b;color:#fff}',
+    '.cat-status.is-filtered .cat-back{display:inline-flex;align-items:center}',
+    '@media (max-width:700px){.cat-nav{top:52px;flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;padding:10px;border-radius:16px;scrollbar-width:none}.cat-nav::-webkit-scrollbar{display:none}.cat-tab{flex:0 0 auto;min-height:46px;padding:10px 15px;font-size:.92rem}.cat-status{font-size:.94rem}.cat-back{width:100%;justify-content:center}}'
+  ].join('\n');
+  var style = document.createElement('style');
+  style.id = 'elora-category-tabs';
+  style.textContent = css;
+  document.head.appendChild(style);
+  var intro = document.querySelectorAll('#shop p');
+  for (var i = 0; i < intro.length; i++) {
+    if (/category|collection|section/i.test(intro[i].textContent)) {
+      intro[i].textContent = 'Choose a category below \u2014 only that category will show. Tap All to see everything again.';
+      break;
+    }
+  }
+  nav.innerHTML = '';
+  nav.setAttribute('role', 'tablist');
+  nav.setAttribute('aria-label', 'Shop by category');
+  var tabs = {};
+  function makeTab(id, label, count) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'cat-tab';
+    b.setAttribute('role', 'tab');
+    b.setAttribute('data-category', id);
+    b.innerHTML = label + ' <span class="cat-count">' + count + '</span>';
+    b.addEventListener('click', function () { select(id, true, true); });
+    nav.appendChild(b);
+    tabs[id] = b;
+  }
+  makeTab('all', 'All', total);
+  cats.forEach(function (c) { makeTab(c.id, c.name, c.count); });
+  var bar = document.createElement('div');
+  bar.className = 'cat-status';
+  bar.setAttribute('aria-live', 'polite');
+  bar.innerHTML = '<span class="cat-status-text"></span>' +
+    '<button type="button" class="cat-back">\u2190 View all categories</button>';
+  nav.parentNode.insertBefore(bar, nav.nextSibling);
+  var statusText = bar.querySelector('.cat-status-text');
+  bar.querySelector('.cat-back').addEventListener('click', function () { select('all', true, true); });
+  function resolve(id) {
+    id = slug(id || '');
+    if (id.indexOf('category-') === 0) id = id.slice(9);
+    if (aliases[id]) id = aliases[id];
+    return tabs[id] ? id : 'all';
+  }
+  function select(id, scroll, push) {
+    id = resolve(id);
+    var current = null;
+    cats.forEach(function (c) {
+      c.sec.hidden = id !== 'all' && c.id !== id;
+      if (c.id === id) current = c;
+    });
+    Object.keys(tabs).forEach(function (k) {
+      tabs[k].classList.toggle('is-active', k === id);
+      tabs[k].setAttribute('aria-selected', k === id ? 'true' : 'false');
+    });
+    if (id === 'all' || !current) {
+      statusText.textContent = 'Showing all ' + total + ' products';
+      bar.classList.remove('is-filtered');
+      document.title = originalTitle;
+    } else {
+      statusText.textContent = 'Showing ' + current.name + ' only \u2014 ' +
+        current.count + (current.count === 1 ? ' product' : ' products');
+      bar.classList.add('is-filtered');
+      document.title = current.name + ' | Elora \u2014 Everyday Essentials for Women';
+    }
+    if (push) {
+      try { history.pushState({ category: id }, '', id === 'all' ? '#shop' : '#category-' + id); }
+      catch (e) { location.hash = id === 'all' ? 'shop' : 'category-' + id; }
+    }
+    if (scroll) {
+      var shop = document.getElementById('shop') || nav;
+      var y = shop.getBoundingClientRect().top + window.pageYOffset - 66;
+      window.scrollTo({ top: Math.max(y, 0), behavior: 'smooth' });
+    }
+  }
+  [].slice.call(document.querySelectorAll('a[href^="#"]')).forEach(function (a) {
+    var hash = slug((a.getAttribute('href') || '').slice(1));
+    var target = resolve(hash);
+    if (hash === 'shop') {
+      a.addEventListener('click', function (e) { e.preventDefault(); select('all', true, true); });
+    } else if (target !== 'all') {
+      a.addEventListener('click', function (e) { e.preventDefault(); select(target, true, true); });
+    }
+  });
+  function fromLocation() {
+    var q = null;
+    try { q = new URLSearchParams(location.search).get('category'); } catch (e) {}
+    if (q) return resolve(q);
+    return resolve(decodeURIComponent(location.hash.replace('#', '')));
+  }
+  var initial = fromLocation();
+  select(initial, initial !== 'all', false);
+  window.addEventListener('popstate', function () { select(fromLocation(), false, false); });
+})();
