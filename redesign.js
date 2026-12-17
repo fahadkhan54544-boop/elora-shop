@@ -380,3 +380,36 @@ if(typeof dialog.showModal==='function'&&!dialog.open)dialog.showModal();else di
 });
 });
 })();
+
+/* Open order form for printed pajama sets via existing order flow */
+(function(){
+var opener=null;
+[].slice.call(document.querySelectorAll('#catalog .card')).forEach(function(c){if(!c.hasAttribute('data-elora-night')&&/avocado/i.test(c.textContent)){[].slice.call(c.querySelectorAll('button')).forEach(function(b){if(/order now/i.test(b.textContent))opener=b;});}});
+[].slice.call(document.querySelectorAll('[data-elora-night]')).forEach(function(card){
+var name=card.querySelector('h3').textContent.trim();
+var price=card.querySelector('.price').textContent.trim();
+var size='Size M\u2013XL';
+[].slice.call(card.querySelectorAll('*')).forEach(function(el){if(el.children.length===0&&/^(Size |Standard Size)/.test(el.textContent.trim()))size=el.textContent.trim();});
+[].slice.call(card.querySelectorAll('button')).forEach(function(b){
+var nb=b.cloneNode(true);b.parentNode.replaceChild(nb,b);
+nb.addEventListener('click',function(e){
+e.preventDefault();e.stopPropagation();
+var select=null;
+[].slice.call(document.querySelectorAll('select')).forEach(function(s){if(/avocado/i.test(s.textContent))select=s;});
+if(select){
+var opt=null;[].slice.call(select.querySelectorAll('option')).forEach(function(o){if(o.textContent.indexOf(name)>-1)opt=o;});
+if(!opt){opt=document.createElement('option');opt.textContent=name+' \u2014 '+price;opt.value=opt.textContent;var g=null;[].slice.call(select.querySelectorAll('optgroup')).forEach(function(x){if(/nightwear/i.test(x.label))g=x;});(g||select).appendChild(opt);}
+}
+if(opener)opener.click();
+setTimeout(function(){
+if(!select)return;
+var opt=null;[].slice.call(select.querySelectorAll('option')).forEach(function(o){if(o.textContent.indexOf(name)>-1)opt=o;});
+if(opt){select.value=opt.value;select.dispatchEvent(new Event('change',{bubbles:true}));}
+var box=select;
+for(var i=0;i<8&&box;i++){box=box.parentElement;if(box&&/Place Your Order/.test(box.textContent))break;}
+if(box){var inputs=box.querySelectorAll('input');if(inputs.length)inputs[0].value=size;[].slice.call(box.querySelectorAll('*')).forEach(function(el){if(el.children.length===0&&el.tagName!=='OPTION'&&/\u2014\s*Rs [\d,]+/.test(el.textContent))el.textContent=name+' \u2014 '+price;});}
+},50);
+},true);
+});
+});
+})();
