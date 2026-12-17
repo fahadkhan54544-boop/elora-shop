@@ -496,3 +496,28 @@ el.textContent=price;
 });
 });
 })();
+
+/* Order summary dash price for printed pajama sets */
+(function(){
+[].slice.call(document.querySelectorAll('[data-elora-night]')).forEach(function(card){
+var name=card.querySelector('h3').textContent.trim();
+var price=card.querySelector('.price').textContent.trim();
+[].slice.call(card.querySelectorAll('button')).forEach(function(b){
+b.addEventListener('click',function(){
+setTimeout(function(){
+[].slice.call(document.querySelectorAll('strong,b')).forEach(function(el){
+if(!/Rs [\d,]+$/.test(el.textContent.trim()))return;
+var parent=el.parentElement;if(!parent)return;
+var p=parent,inCard=false;while(p){if(p.hasAttribute&&p.hasAttribute('data-elora-night')){inCard=true;break;}p=p.parentElement;}
+if(inCard)return;
+if(parent.textContent.length<220&&/\u2014/.test(parent.textContent)){
+var first=parent.firstChild;
+if(first&&first.nodeType===3)first.textContent=name+' ';
+el.textContent='\u2014 '+price;
+}
+});
+},1000);
+});
+});
+});
+})();
