@@ -600,3 +600,20 @@ node.textContent=val;
 }
 },700);
 })();
+
+/* Clear trailing summary price for printed pajama sets */
+(function(){
+var names=[];
+[].slice.call(document.querySelectorAll('[data-elora-night]')).forEach(function(card){names.push(card.querySelector('h3').textContent.trim());});
+setInterval(function(){
+var select=null;
+[].slice.call(document.querySelectorAll('select')).forEach(function(s){if(/avocado/i.test(s.textContent))select=s;});
+if(!select)return;
+var val=select.value||'';var matched=null;
+names.forEach(function(n){if(val.indexOf(n)>-1)matched=n;});
+if(!matched)return;
+[].slice.call(document.querySelectorAll('strong,b')).forEach(function(el){
+if(/^Rs [\d,]+$/.test(el.textContent.trim())&&el.parentElement&&el.parentElement.textContent.indexOf(matched)>-1)el.textContent='';
+});
+},700);
+})();
