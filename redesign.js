@@ -273,3 +273,68 @@
   select(initial, initial !== 'all', false);
   window.addEventListener('popstate', function () { select(fromLocation(), false, false); });
 })();
+
+/* Elora printed pajama night suit sets (shirt + trouser) */
+(function(){
+'use strict';
+var items=[
+{name:'Red Bow-Print Pajama Night Suit \u2014 Shirt & Trouser',price:2734,size:'Standard Size',img:'images/elora-night-red-bow.webp',desc:'Red printed shirt with a cream bow-print trouser. Soft jersey 2-piece pajama set for cozy nights at home.'},
+{name:'Pink Floral Bow-Print Night Suit \u2014 Shirt & Trouser',price:2824,size:'Size M\u2013XL',img:'images/elora-night-pink-floral.webp',desc:'Pink printed shirt with a mint floral and bow-print trouser. Soft jersey 2-piece pajama set.'},
+{name:'Pink Bow-Print Night Suit \u2014 Shirt & Trouser',price:2824,size:'Size M\u2013XL',img:'images/elora-night-pink-bow.webp',desc:'Pink bow-print shirt with a white bow-print trouser. Soft jersey 2-piece pajama set.'},
+{name:'White Floral Print Night Suit \u2014 Shirt & Trouser',price:2644,size:'Size M\u2013XL',img:'images/elora-night-white-floral.webp',desc:'White floral-print shirt with a black printed trouser. Soft jersey 2-piece pajama set.'},
+{name:'Black Bow & Leopard Print Night Suit \u2014 Shirt & Trouser',price:2824,size:'Size M\u2013XL',img:'images/elora-night-black-bow-leopard.webp',desc:'Black shirt with red bows and a leopard-print trouser. Soft jersey 2-piece pajama set.'},
+{name:'Red & White Bow-Print Night Suit \u2014 Shirt & Trouser',price:2824,size:'Size M\u2013XL',img:'images/elora-night-red-white-bow.webp',desc:'Red bow-print shirt with a white bow-print trouser. Soft jersey 2-piece pajama set.'},
+{name:'Black Hello Kitty Print Night Suit \u2014 Shirt & Trouser',price:2824,size:'Size M\u2013XL',img:'images/elora-night-hello-kitty.webp',desc:'Black Hello Kitty and bow-print shirt with a leopard-print trouser. Soft jersey 2-piece pajama set.'},
+{name:'Blue Floral & Leopard Print Night Suit \u2014 Shirt & Trouser',price:2824,size:'Size M\u2013XL',img:'images/elora-night-blue-floral-leopard.webp',desc:'Blue floral-print shirt with a leopard-print trouser. Soft jersey 2-piece pajama set.'}
+];
+function fmt(n){return 'Rs '+n.toLocaleString('en-US');}
+var sec=null;
+[].slice.call(document.querySelectorAll('#catalog .cat')).forEach(function(s){var h=s.querySelector('h2,h3');if(h&&/nightwear/i.test(h.textContent))sec=s;});
+if(!sec)return;
+var grid=sec.querySelector('.grid')||sec;
+var cards=[].slice.call(grid.querySelectorAll('.card'));
+var template=null;
+cards.forEach(function(c){if(/avocado/i.test(c.textContent))template=c;});
+if(!template)template=cards[cards.length-1];
+if(!template)return;
+var tTitle=template.querySelector('h3');
+var tName=tTitle?tTitle.textContent.trim():'';
+var tPriceEl=template.querySelector('.price');
+var tPrice=tPriceEl?tPriceEl.textContent.trim():'';
+var tPriceNum=tPrice.replace(/[^0-9]/g,'');
+var dialog=document.querySelector('dialog');
+var select=dialog?dialog.querySelector('select'):null;
+var group=null;
+if(select){[].slice.call(select.querySelectorAll('optgroup')).forEach(function(g){if(/nightwear/i.test(g.label))group=g;});}
+function swap(v,p){if(!v)return v;var out=v;if(tName)out=out.split(tName).join(p.name);if(tPrice)out=out.split(tPrice).join(fmt(p.price));if(tPriceNum)out=out.split(tPriceNum).join(String(p.price));return out;}
+items.forEach(function(p){
+if(grid.querySelector('[data-elora-night="'+p.img+'"]'))return;
+var card=template.cloneNode(true);
+card.setAttribute('data-elora-night',p.img);
+var nodes=[card];var walker=document.createTreeWalker(card,NodeFilter.SHOW_ELEMENT);while(walker.nextNode())nodes.push(walker.currentNode);
+nodes.forEach(function(el){if(el.removeAttribute)el.removeAttribute('id');if(el.attributes){[].slice.call(el.attributes).forEach(function(a){var v=swap(a.value,p);if(v!==a.value)el.setAttribute(a.name,v);});}});
+var img=card.querySelector('img');if(img){img.src=p.img;img.alt=p.name;img.removeAttribute('srcset');img.loading='lazy';}
+var badge=card.querySelector('.badge');if(badge)badge.textContent='PRINTED PAJAMA SET';
+var title=card.querySelector('h3');if(title){var tb=title.querySelector('button');if(tb){tb.textContent=p.name;tb.setAttribute('aria-label','Order '+p.name);}else title.textContent=p.name;}
+var desc=card.querySelector('.desc');if(desc)desc.textContent=p.desc;
+[].slice.call(card.querySelectorAll('*')).forEach(function(el){if(el.children.length===0&&/^(Size |Standard Size|Free Size)/.test(el.textContent.trim()))el.textContent=p.size;});
+var priceEl=card.querySelector('.price');if(priceEl)priceEl.textContent=fmt(p.price);
+var wa=card.querySelector('a[href*="wa.me"],a.wa-btn');if(wa){wa.href='https://wa.me/923234369790?text='+encodeURIComponent('Assalam-o-Alaikum! I want to order '+p.name+' ('+fmt(p.price)+') from Elora.');wa.setAttribute('aria-label','Order '+p.name+' on WhatsApp');}
+grid.appendChild(card);
+var opt=null;
+if(select){var tOpt=null;[].slice.call(select.querySelectorAll('option')).forEach(function(o){if(tName&&o.textContent.indexOf(tName)>-1)tOpt=o;});if(tOpt){opt=tOpt.cloneNode(true);opt.textContent=swap(opt.textContent,p);opt.value=swap(opt.value,p);if(opt.value.indexOf(p.name)===-1&&opt.value.indexOf(String(p.price))===-1)opt.value=opt.textContent;[].slice.call(opt.attributes).forEach(function(a){var v=swap(a.value,p);if(v!==a.value)opt.setAttribute(a.name,v);});}else{opt=document.createElement('option');opt.value=p.name+' \u2014 '+fmt(p.price);opt.textContent=opt.value;}if(group)group.appendChild(opt);else select.appendChild(opt);}
+function openOrder(e){e.preventDefault();e.stopPropagation();if(!dialog||!select||!opt)return;select.value=opt.value;select.dispatchEvent(new Event('change',{bubbles:true}));var inputs=dialog.querySelectorAll('input');if(inputs.length)inputs[0].value=p.size;setTimeout(function(){[].slice.call(dialog.querySelectorAll('*')).forEach(function(el){if(el.children.length===0&&tName&&el.textContent.indexOf(tName)>-1)el.textContent=swap(el.textContent,p);});},0);if(typeof dialog.showModal==='function'&&!dialog.open)dialog.showModal();else dialog.setAttribute('open','');}
+[].slice.call(card.querySelectorAll('button')).forEach(function(b){if(/order now/i.test(b.textContent)||(title&&title.contains(b))){b.setAttribute('aria-label','Order '+p.name+' now');b.addEventListener('click',openOrder,true);}});
+});
+function updateCounts(){
+var total=document.querySelectorAll('#catalog .card').length;
+var nightCount=grid.querySelectorAll('.card').length;
+[].slice.call(document.querySelectorAll('.cat-nav a')).forEach(function(a){if(/nightwear/i.test(a.textContent))a.innerHTML=a.innerHTML.replace(/\d+/,nightCount);if(/^\s*All\b/i.test(a.textContent))a.innerHTML=a.innerHTML.replace(/\d+/,total);});
+var status=document.querySelector('.cat-status-text');
+if(status){if(/nightwear/i.test(status.textContent))status.textContent='Showing Nightwear only \u2014 '+nightCount+' products';else if(/all/i.test(status.textContent))status.textContent='Showing all '+total+' products';}
+[].slice.call(document.querySelectorAll('h1,h2,h3,p,span')).forEach(function(el){if(el.children.length===0&&/\b45\+? products\b/.test(el.textContent))el.textContent=el.textContent.replace(/\b45(\+)? products\b/,total+'$1 products');});
+[].slice.call(sec.querySelectorAll('.cat-head *')).forEach(function(el){if(el.children.length===0&&/^\d+ products?$/.test(el.textContent.trim()))el.textContent=nightCount+' products';});
+}
+updateCounts();
+[].slice.call(document.querySelectorAll('.cat-nav a,.cat-back')).forEach(function(a){a.addEventListener('click',function(){setTimeout(updateCounts,0);});});
+})();
