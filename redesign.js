@@ -1,6 +1,8 @@
-/* Elora redesign: category sections (4 on home), full category views,
-   stronger CTAs, compact mobile-first layout. Products, prices, photos
-   and the WhatsApp order form in index.html are left untouched. */
+/* Elora redesign: separate category sections on the home page, each
+   showing ALL of that category's products, category chips to jump
+   between sections, stronger CTAs, compact mobile-first layout.
+   Products, prices, photos and the WhatsApp order form in
+   index.html are left untouched. */
 (function () {
   'use strict';
 
@@ -20,13 +22,14 @@
     '.hero .sub{line-height:1.65}',
     '.cta-row{gap:14px;margin-top:28px}',
     '.cta-row .btn{min-height:54px;display:inline-flex;align-items:center;justify-content:center;padding:14px 30px;font-weight:700}',
-    /* Category nav */
-    '.cat-nav{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:26px 0 6px}',
-    '.cat-nav a{min-height:44px;display:inline-flex;align-items:center;padding:10px 20px}',
-    /* Sections */
+    /* Category chips: jump between sections, stay reachable while scrolling */
+    '.cat-nav{position:sticky;top:58px;z-index:40;display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:22px 0 4px;padding:10px 6px;background:rgba(255,250,251,.94);backdrop-filter:blur(8px);border-radius:16px}',
+    '.cat-nav a{min-height:44px;display:inline-flex;align-items:center;padding:10px 20px;font-weight:600}',
+    /* Sections: every category complete on the home page */
     'section{padding:52px 0}',
-    '#shop{padding-top:44px}',
-    '.cat{padding:34px 0 10px;scroll-margin-top:88px}',
+    '#shop{padding-top:40px}',
+    '.cat{padding:36px 0 14px;scroll-margin-top:150px;border-top:1px solid #f6e3e9}',
+    '.cat:first-child{border-top:none}',
     '.cat-head h3{font-size:1.85rem;margin-bottom:6px}',
     '.cat-head .blurb{margin-bottom:22px;line-height:1.6}',
     /* Product grid + cards: consistent size, clean white cards */
@@ -45,24 +48,11 @@
     '.card .actions{display:flex;gap:10px;margin-top:auto;padding-top:16px}',
     '.card .order{flex:1;min-height:50px;border-radius:12px;font-weight:700;font-size:.98rem}',
     '.card .wa-btn{min-height:50px;min-width:50px;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;gap:6px}',
-    /* Home shows first 4 per category; category view shows all */
-    '.cat:not(.show-all) .card.home-extra{display:none}',
-    '.view-more-wrap{text-align:center;margin:26px 0 14px}',
-    '.view-more{min-height:54px;padding:14px 38px;border:2px solid #c2185b;border-radius:999px;background:#fff;color:#c2185b;font:700 1rem Inter,system-ui,sans-serif;cursor:pointer}',
-    '.view-more:hover,.view-more:focus-visible{background:#c2185b;color:#fff}',
-    /* Full category view (its own page feel) */
-    '.cat-page-head,.cat-page-foot{display:none}',
-    'body.cat-view .hero,body.cat-view .trust,body.cat-view .how,body.cat-view #faq,body.cat-view footer,body.cat-view #shop .sec-head,body.cat-view .cat-nav,body.cat-view .shop-note{display:none!important}',
-    'body.cat-view #shop{padding-top:26px}',
-    'body.cat-view .cat{display:none;padding-top:8px}',
-    'body.cat-view .cat.active-cat{display:block}',
-    'body.cat-view .cat-page-head{display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin:4px 0 24px}',
-    'body.cat-view .cat-page-foot{display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap;margin:38px 0 10px}',
-    '.back-btn{min-height:52px;padding:13px 26px;border:2px solid #c2185b;border-radius:999px;background:#fff;color:#c2185b;font:700 1rem Inter,system-ui,sans-serif;cursor:pointer}',
-    '.back-btn:hover,.back-btn:focus-visible{background:#c2185b;color:#fff}',
-    '.cat-page-head h2{font-size:2rem;margin:0}',
-    '.cat-page-head p{margin:4px 0 0;color:#7a5c66}',
-    '.cat-page-foot .btn{min-height:52px;display:inline-flex;align-items:center;padding:13px 28px;font-weight:700}',
+    /* Help / order CTA after the catalog */
+    '.shop-cta{text-align:center;background:#fff5f7;border:1px solid #f3dde3;border-radius:20px;padding:34px 24px;margin:42px 0 6px}',
+    '.shop-cta h3{font-size:1.5rem;margin:0 0 8px}',
+    '.shop-cta p{color:#7a5c66;margin:0 0 20px;line-height:1.6}',
+    '.shop-cta .btn{min-height:54px;display:inline-flex;align-items:center;padding:14px 34px;font-weight:700}',
     /* Sticky mobile CTA bar */
     '.sticky-cta{display:none}',
     '@media (max-width:1024px){.grid,.grid.few{grid-template-columns:repeat(3,minmax(0,1fr))}}',
@@ -77,7 +67,7 @@
     '@media (max-width:700px){',
     '  .wrap{width:calc(100% - 24px)}',
     '  section{padding:38px 0}',
-    '  #shop{padding-top:32px}',
+    '  #shop{padding-top:28px}',
     '  .hero{padding:78px 0 38px}',
     '  .hero-grid{gap:28px}',
     '  .hero h1{font-size:2.15rem}',
@@ -86,10 +76,10 @@
     '  .cta-row .btn{flex:1;padding:14px 12px}',
     '  .collage{gap:10px}',
     '  .trust{padding:22px 0}',
-    '  .cat-nav{flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;padding:4px 2px 10px;scrollbar-width:none}',
+    '  .cat-nav{flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;padding:8px 4px;scrollbar-width:none;border-radius:12px}',
     '  .cat-nav::-webkit-scrollbar{display:none}',
     '  .cat-nav a{flex:0 0 auto}',
-    '  .cat{padding:26px 0 6px}',
+    '  .cat{padding:28px 0 8px;scroll-margin-top:138px}',
     '  .cat-head h3{font-size:1.45rem}',
     '  .cat-head .blurb{font-size:.94rem;margin-bottom:16px}',
     '  .grid,.grid.few{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}',
@@ -103,10 +93,8 @@
     '  .card .order{min-height:48px;font-size:.92rem;padding:10px 6px}',
     '  .card .wa-btn{min-height:48px;min-width:46px;padding:10px}',
     '  .card .wa-btn::after{content:none}',
-    '  .view-more{width:100%;max-width:340px}',
-    '  .cat-page-head h2{font-size:1.6rem}',
-    '  .back-btn{width:100%}',
-    '  .cat-page-foot .back-btn,.cat-page-foot .btn{width:100%;max-width:340px;justify-content:center}',
+    '  .shop-cta{padding:28px 18px}',
+    '  .shop-cta .btn{width:100%;justify-content:center}',
     '  .sheet{width:100%;max-height:94vh;overflow:auto}',
     '}'
   ].join('\n');
@@ -116,11 +104,6 @@
   style.textContent = css;
   document.head.appendChild(style);
 
-  var catalog = document.getElementById('catalog');
-  if (!catalog) return;
-  var cats = Array.prototype.slice.call(catalog.querySelectorAll('.cat'));
-  if (!cats.length) return;
-  var homeTitle = document.title;
   var floatWa = document.querySelector('.float-wa');
   var waHref = floatWa ? floatWa.href : 'https://wa.me/923234369790?text=Assalam-o-Alaikum!%20I%20want%20to%20order%20from%20Elora.';
 
@@ -130,111 +113,17 @@
   var heroWa = document.querySelector('.cta-row .btn-wa');
   if (heroWa) heroWa.textContent = 'Order on WhatsApp';
 
-  function catName(cat) {
-    var h = cat.querySelector('.cat-head h3');
-    return h ? h.textContent.trim() : cat.id;
+  /* Order CTA after the full catalog */
+  var catalog = document.getElementById('catalog');
+  if (catalog) {
+    var cta = document.createElement('div');
+    cta.className = 'shop-cta';
+    cta.innerHTML = '<h3>Need help choosing your size?</h3>' +
+      '<p>Message us on WhatsApp and we will help you pick the right fit. Cash on Delivery all over Pakistan \u2014 delivery charges are confirmed on WhatsApp.</p>' +
+      '<a class="btn btn-wa" target="_blank" rel="noopener">Order on WhatsApp</a>';
+    cta.querySelector('.btn-wa').href = waHref;
+    catalog.parentNode.insertBefore(cta, catalog.nextSibling);
   }
-
-  /* Category page header (Back + title) and footer */
-  var head = document.createElement('div');
-  head.className = 'cat-page-head';
-  head.innerHTML = '<button type="button" class="back-btn">&larr; Back to Home</button>' +
-    '<div><h2></h2><p></p></div>';
-  catalog.parentNode.insertBefore(head, catalog);
-
-  var foot = document.createElement('div');
-  foot.className = 'cat-page-foot';
-  foot.innerHTML = '<button type="button" class="back-btn">&larr; Back to Home</button>' +
-    '<a class="btn btn-wa" target="_blank" rel="noopener">Order on WhatsApp</a>';
-  foot.querySelector('.btn-wa').href = waHref;
-  catalog.parentNode.insertBefore(foot, catalog.nextSibling);
-
-  var lastCatId = null;
-
-  function openCategory(id) {
-    var target = null;
-    cats.forEach(function (cat) {
-      var active = cat.id === id;
-      cat.classList.toggle('active-cat', active);
-      cat.classList.toggle('show-all', active);
-      if (active) target = cat;
-    });
-    if (!target) return;
-    lastCatId = id;
-    var count = target.querySelectorAll('.card').length;
-    head.querySelector('h2').textContent = 'All ' + catName(target);
-    head.querySelector('p').textContent = count + (count === 1 ? ' product' : ' products') +
-      ' \u00b7 Cash on Delivery all over Pakistan';
-    document.body.classList.add('cat-view');
-    document.title = catName(target) + ' \u2014 Elora';
-    window.scrollTo(0, 0);
-  }
-
-  function goHome(scrollBack) {
-    document.body.classList.remove('cat-view');
-    cats.forEach(function (cat) {
-      cat.classList.remove('active-cat');
-      cat.classList.remove('show-all');
-    });
-    document.title = homeTitle;
-    if (scrollBack && lastCatId) {
-      var el = document.getElementById(lastCatId);
-      if (el) window.requestAnimationFrame(function () { el.scrollIntoView(); });
-    }
-  }
-
-  function route() {
-    var hash = window.location.hash.replace('#', '');
-    if (hash.indexOf('view-') === 0) {
-      openCategory(hash.slice(5));
-    } else if (document.body.classList.contains('cat-view')) {
-      goHome(hash === 'shop');
-    }
-  }
-  window.addEventListener('hashchange', route);
-
-  function backHome() {
-    if (window.location.hash === '#shop') goHome(true);
-    else window.location.hash = 'shop';
-  }
-  head.querySelector('.back-btn').addEventListener('click', backHome);
-  foot.querySelector('.back-btn').addEventListener('click', backHome);
-
-  /* Home: first 4 per category + View More button under every section */
-  cats.forEach(function (cat) {
-    var cards = Array.prototype.slice.call(cat.querySelectorAll('.card'));
-    cards.forEach(function (card, i) {
-      if (i >= 4) card.classList.add('home-extra');
-    });
-    var wrap = document.createElement('div');
-    wrap.className = 'view-more-wrap';
-    var btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'view-more';
-    btn.textContent = 'View More ' + catName(cat);
-    btn.setAttribute('aria-label', 'View all ' + catName(cat));
-    btn.addEventListener('click', function () {
-      var target = 'view-' + cat.id;
-      if (window.location.hash === '#' + target) openCategory(cat.id);
-      else window.location.hash = target;
-    });
-    wrap.appendChild(btn);
-    cat.appendChild(wrap);
-  });
-
-  /* Category pills / nav links open the category view instead of scrolling */
-  var catIds = cats.map(function (c) { return c.id; });
-  Array.prototype.forEach.call(document.querySelectorAll('a[href^="#"]'), function (a) {
-    var id = a.getAttribute('href').slice(1);
-    if (catIds.indexOf(id) !== -1) {
-      a.addEventListener('click', function (e) {
-        e.preventDefault();
-        var target = 'view-' + id;
-        if (window.location.hash === '#' + target) openCategory(id);
-        else window.location.hash = target;
-      });
-    }
-  });
 
   /* Sticky mobile CTA bar */
   var sticky = document.createElement('div');
@@ -243,6 +132,4 @@
     '<a class="sticky-wa" target="_blank" rel="noopener">Order on WhatsApp</a>';
   sticky.querySelector('.sticky-wa').href = waHref;
   document.body.appendChild(sticky);
-
-  route();
 })();
