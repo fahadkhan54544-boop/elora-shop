@@ -454,3 +454,20 @@ if(!inCard)el.innerHTML=name+' \u2014 <strong>'+price+'</strong>';
 });
 });
 })();
+
+/* Order summary list item for printed pajama sets */
+(function(){
+[].slice.call(document.querySelectorAll('[data-elora-night]')).forEach(function(card){
+var name=card.querySelector('h3').textContent.trim();
+var price=card.querySelector('.price').textContent.trim();
+[].slice.call(card.querySelectorAll('button')).forEach(function(b){
+b.addEventListener('click',function(){
+setTimeout(function(){
+[].slice.call(document.querySelectorAll('li,td')).forEach(function(el){
+if(el.textContent.length<160&&/\u2014\s*Rs [\d,]+/.test(el.textContent))el.innerHTML=name+' \u2014 <strong>'+price+'</strong>';
+});
+},600);
+});
+});
+});
+})();
