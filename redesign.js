@@ -338,3 +338,18 @@ if(status){if(/nightwear/i.test(status.textContent))status.textContent='Showing 
 updateCounts();
 [].slice.call(document.querySelectorAll('.cat-nav a,.cat-back')).forEach(function(a){a.addEventListener('click',function(){setTimeout(updateCounts,0);});});
 })();
+
+/* Keep category tab counts in sync after adding printed pajama sets */
+(function(){
+function fix(){
+var total=document.querySelectorAll('#catalog .card').length;
+var night=0;
+[].slice.call(document.querySelectorAll('#catalog .cat')).forEach(function(s){var h=s.querySelector('h2,h3');if(h&&/nightwear/i.test(h.textContent))night=s.querySelectorAll('.card').length;});
+[].slice.call(document.querySelectorAll('.cat-tab')).forEach(function(b){if(/nightwear/i.test(b.textContent))b.innerHTML=b.innerHTML.replace(/\d+/,night);if(/^\s*All\b/i.test(b.textContent))b.innerHTML=b.innerHTML.replace(/\d+/,total);});
+var status=document.querySelector('.cat-status-text');
+if(status){if(/nightwear/i.test(status.textContent))status.textContent='Showing Nightwear only \u2014 '+night+' products';else if(/all/i.test(status.textContent))status.textContent='Showing all '+total+' products';}
+}
+fix();
+[].slice.call(document.querySelectorAll('.cat-tab,.cat-back')).forEach(function(b){b.addEventListener('click',function(){setTimeout(fix,0);});});
+window.addEventListener('hashchange',function(){setTimeout(fix,0);});
+})();
