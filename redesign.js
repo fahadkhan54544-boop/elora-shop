@@ -413,3 +413,22 @@ if(box){var inputs=box.querySelectorAll('input');if(inputs.length)inputs[0].valu
 });
 });
 })();
+
+/* Correct order summary for printed pajama sets */
+(function(){
+[].slice.call(document.querySelectorAll('[data-elora-night]')).forEach(function(card){
+var name=card.querySelector('h3').textContent.trim();
+var price=card.querySelector('.price').textContent.trim();
+[].slice.call(card.querySelectorAll('button')).forEach(function(b){
+b.addEventListener('click',function(){
+setTimeout(function(){
+[].slice.call(document.querySelectorAll('*')).forEach(function(el){
+if(el.children.length===0&&el.tagName!=='OPTION'&&el.textContent.length<140&&/\u2014\s*Rs [\d,]+/.test(el.textContent)&&!/data-elora/.test(el.className||'')){
+var p=el;var inCard=false;while(p){if(p.hasAttribute&&p.hasAttribute('data-elora-night')){inCard=true;break;}p=p.parentElement;}
+if(!inCard)el.textContent=name+' \u2014 '+price;
+}});
+},250);
+});
+});
+});
+})();
