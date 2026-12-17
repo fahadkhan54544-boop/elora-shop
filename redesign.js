@@ -353,3 +353,30 @@ fix();
 [].slice.call(document.querySelectorAll('.cat-tab,.cat-back')).forEach(function(b){b.addEventListener('click',function(){setTimeout(fix,0);});});
 window.addEventListener('hashchange',function(){setTimeout(fix,0);});
 })();
+
+/* Order form wiring for printed pajama sets */
+(function(){
+[].slice.call(document.querySelectorAll('[data-elora-night]')).forEach(function(card){
+var name=card.querySelector('h3').textContent.trim();
+var price=card.querySelector('.price').textContent.trim();
+var size='Size M\u2013XL';
+[].slice.call(card.querySelectorAll('*')).forEach(function(el){if(el.children.length===0&&/^(Size |Standard Size)/.test(el.textContent.trim()))size=el.textContent.trim();});
+[].slice.call(card.querySelectorAll('button')).forEach(function(b){
+var nb=b.cloneNode(true);b.parentNode.replaceChild(nb,b);
+nb.addEventListener('click',function(e){
+e.preventDefault();e.stopPropagation();
+var dialog=null,select=null;
+[].slice.call(document.querySelectorAll('dialog')).forEach(function(d){var s=d.querySelector('select');if(s){dialog=d;select=s;}});
+if(!dialog||!select)return;
+var opt=null;
+[].slice.call(select.querySelectorAll('option')).forEach(function(o){if(o.textContent.indexOf(name)>-1)opt=o;});
+if(!opt){opt=document.createElement('option');opt.textContent=name+' \u2014 '+price;opt.value=opt.textContent;var g=null;[].slice.call(select.querySelectorAll('optgroup')).forEach(function(x){if(/nightwear/i.test(x.label))g=x;});(g||select).appendChild(opt);}
+select.value=opt.value;
+select.dispatchEvent(new Event('change',{bubbles:true}));
+var inputs=dialog.querySelectorAll('input');if(inputs.length)inputs[0].value=size;
+setTimeout(function(){[].slice.call(dialog.querySelectorAll('*')).forEach(function(el){if(el.children.length===0&&el.tagName!=='OPTION'&&/\u2014\s*Rs [\d,]+/.test(el.textContent))el.textContent=name+' \u2014 '+price;});},0);
+if(typeof dialog.showModal==='function'&&!dialog.open)dialog.showModal();else dialog.setAttribute('open','');
+},true);
+});
+});
+})();
