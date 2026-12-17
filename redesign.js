@@ -546,3 +546,31 @@ node.textContent=name+' \u2014 '+price;
 });
 });
 })();
+
+/* Keep order summary correct for printed pajama sets */
+(function(){
+[].slice.call(document.querySelectorAll('[data-elora-night]')).forEach(function(card){
+var name=card.querySelector('h3').textContent.trim();
+var price=card.querySelector('.price').textContent.trim();
+[].slice.call(card.querySelectorAll('button')).forEach(function(b){
+b.addEventListener('click',function(){
+var tries=0;
+var timer=setInterval(function(){
+tries++;
+var walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
+var node;
+while(node=walker.nextNode()){
+var parent=node.parentElement;if(!parent)continue;
+if(parent.tagName==='OPTION'||parent.tagName==='SCRIPT'||parent.tagName==='STYLE')continue;
+var p=parent,inCard=false;while(p){if(p.hasAttribute&&p.hasAttribute('data-elora-night')){inCard=true;break;}p=p.parentElement;}
+if(inCard)continue;
+if(node.textContent.length>10&&node.textContent.length<140&&/\u2014/.test(node.textContent)&&/Rs [\d,]+/.test(parent.textContent)&&parent.textContent.length<500&&node.textContent.indexOf(name)===-1){
+node.textContent=name+' \u2014 '+price;
+}
+}
+if(tries>30)clearInterval(timer);
+},400);
+});
+});
+});
+})();
