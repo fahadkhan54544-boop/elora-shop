@@ -1,0 +1,60 @@
+/* Phone preview fix: full pictures, side padding, no overlap or overflow.
+   Desktop styles are untouched; everything below is 760px and narrower. */
+@media (max-width:760px){
+  html,body{max-width:100%;overflow-x:clip!important}
+  body{padding-bottom:calc(96px + env(safe-area-inset-bottom))!important}
+  *,*::before,*::after{box-sizing:border-box}
+  .wrap{width:calc(100% - 32px)!important;max-width:calc(100% - 32px)!important;margin-inline:auto!important}
+  img,video{max-width:100%}
+  h1{font-size:2.05rem!important;line-height:1.15!important;overflow-wrap:break-word}
+  h2{font-size:1.65rem!important;line-height:1.2!important;overflow-wrap:break-word}
+  p,li,a,button{overflow-wrap:break-word}
+  .hero{padding:28px 0 34px!important}
+  .hero-in{gap:22px!important}
+  .logo-wrap img{width:min(300px,100%)!important;height:auto!important}
+  /* Full pictures: natural height, contain, never side-cropped or zoomed */
+  .collage{grid-template-columns:1fr 1fr!important;gap:10px!important;align-items:start}
+  .collage figure{aspect-ratio:auto!important;height:auto!important;overflow:hidden}
+  .collage img,.card .ph img,.order-img img{width:100%!important;height:auto!important;object-fit:contain!important;transform:none!important}
+  .card:hover .ph img{transform:none!important}
+  .card .ph{aspect-ratio:auto!important;height:auto!important}
+  .cta-row{flex-direction:column!important;align-items:stretch!important}
+  .cta-row .btn{width:100%}
+  .btn{max-width:100%;white-space:normal;text-align:center}
+  .trust{flex-wrap:wrap!important}
+  .trust>*{flex:1 1 140px;min-width:0}
+  .nav-in{gap:8px!important}
+  .brand{letter-spacing:.14em!important}
+  .nav-links{gap:2px!important}
+  .nav-wa{padding:8px 10px!important;white-space:nowrap}
+  /* Category tabs wrap inside the screen instead of scrolling off the side */
+  .cat-nav{flex-wrap:wrap!important;overflow:visible!important;justify-content:center!important;gap:6px!important;padding:8px 0!important}
+  .cat-nav a{flex:0 1 auto;max-width:100%}
+  /* One readable product per row, full picture, buttons inside the card */
+  .grid,.grid.few{grid-template-columns:minmax(0,1fr)!important;gap:18px!important;align-items:start}
+  .card{min-width:0;max-width:100%}
+  .card .body{padding:16px!important}
+  .card h3{font-size:1.1rem!important;line-height:1.35}
+  .card .price{flex-wrap:wrap}
+  .card .actions{flex-direction:column!important;align-items:stretch!important}
+  .card .order,.card .wa-btn{width:100%!important;justify-content:center}
+  .card .wa-btn{font-size:.95rem!important}
+  .card .wa-btn::after{content:" WhatsApp"!important}
+  .steps,.feats,.reviews{grid-template-columns:minmax(0,1fr)!important}
+  /* Order form stays inside the screen and scrolls within itself */
+  .overlay{padding:12px!important;align-items:flex-end!important}
+  .sheet{width:100%!important;max-width:100%!important;max-height:calc(100dvh - 24px)!important;overflow-y:auto!important;padding:22px 18px calc(20px + env(safe-area-inset-bottom))!important;border-radius:20px!important}
+  .sheet .row{grid-template-columns:minmax(0,1fr)!important}
+  .field input,.field select,.field textarea,input,select,textarea{width:100%!important;max-width:100%;min-width:0;font-size:16px!important}
+  .qty-row{flex-wrap:wrap!important}
+  .order-img{max-width:100%}
+  .submit{width:100%!important;white-space:normal}
+  .sticky-cta{left:12px!important;right:12px!important;bottom:calc(10px + env(safe-area-inset-bottom))!important;max-width:calc(100vw - 24px)}
+  .sticky-cta .btn{width:100%}
+  .float-wa{right:14px!important;bottom:calc(88px + env(safe-area-inset-bottom))!important;max-width:calc(100vw - 28px)}
+}
+@media (max-width:380px){
+  .wrap{width:calc(100% - 28px)!important;max-width:calc(100% - 28px)!important}
+  .collage{grid-template-columns:minmax(0,1fr)!important}
+  h1{font-size:1.85rem!important}
+}
