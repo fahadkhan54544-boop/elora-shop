@@ -82,3 +82,10 @@
   .order-send{width:100%!important;white-space:normal}
   .order-note{overflow-wrap:break-word}
 }
+@media (max-width:760px){
+  .card .desc{display:block!important;font-size:.95rem!important;line-height:1.55}
+  .card .size{font-size:.88rem!important}
+  .cat,section[id]{scroll-margin-top:230px!important}
+  .sticky-cta{border-radius:18px}
+  .sticky-cta a{min-width:0}
+}
