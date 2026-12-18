@@ -872,3 +872,5 @@ if(!fix()){var tries=0;var t=setInterval(function(){tries++;if(fix()||tries>40)c
 setInterval(function(){var sec=document.getElementById('thermal-inners');if(!sec)return;var w=document.createTreeWalker(sec,NodeFilter.SHOW_TEXT);var n;while(n=w.nextNode()){if(n.textContent.trim()==='PACK OF 3')n.textContent='WINTER INNER';}},800);
 
 setInterval(function(){var sec=document.getElementById('thermal-inners');if(!sec)return;[].slice.call(sec.querySelectorAll('*')).forEach(function(el){if(el.children.length===0&&el.textContent.trim()==='PACK OF 3')el.style.display='none';});},800);
+
+setInterval(function(){var sec=document.getElementById('thermal-inners');if(!sec)return;[].slice.call(sec.querySelectorAll('.pack-badge')).forEach(function(el){el.style.display='none';});},800);
