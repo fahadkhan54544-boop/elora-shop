@@ -840,3 +840,29 @@ return true;
 }
 if(!build()){var tries=0;var t=setInterval(function(){tries++;if(build()||tries>40)clearInterval(t);},400);}
 })();
+
+/* Thermal Inners label cleanup */
+(function(){
+function fix(){
+var sec=document.getElementById('thermal-inners');if(!sec)return false;
+[].slice.call(sec.querySelectorAll('.cat-head *')).forEach(function(el){
+if(el.children.length===0){
+if(el.textContent.trim()==='5 products')el.textContent='6 products';
+if(/Light, smooth layers/.test(el.textContent))el.textContent='Winter thermal inners, camisole tank inners and warm tights for layering. Cash on Delivery \u2014 delivery charges are confirmed on WhatsApp before dispatch.';
+}
+});
+[].slice.call(sec.querySelectorAll('[data-elora-thermal]')).forEach(function(card){
+var name=card.querySelector('h3').textContent.trim();
+[].slice.call(card.querySelectorAll('*')).forEach(function(el){
+if(el.children.length===0&&el.textContent.trim()==='PACK OF 3')el.textContent='WINTER INNER';
+if(el.children.length===0&&/\u2248 Rs/.test(el.textContent))el.textContent='Cash on Delivery';
+});
+[].slice.call(card.querySelectorAll('button,a')).forEach(function(el){
+var label=el.getAttribute('aria-label');
+if(label)el.setAttribute('aria-label',label.replace(/Premium Quality Crepe Camisoles \u2014 3 Pcs/g,name));
+});
+});
+return true;
+}
+if(!fix()){var tries=0;var t=setInterval(function(){tries++;if(fix()||tries>40)clearInterval(t);},400);}
+})();
