@@ -868,3 +868,5 @@ if(!fix()){var tries=0;var t=setInterval(function(){tries++;if(fix()||tries>40)c
 })();
 
 (function(){function fix(){var sec=document.getElementById('thermal-inners');if(!sec)return false;var w=document.createTreeWalker(sec,NodeFilter.SHOW_TEXT);var n;while(n=w.nextNode()){if(n.textContent.trim()==='PACK OF 3')n.textContent='WINTER INNER';if(/Light, smooth layers/.test(n.textContent))n.textContent='Winter thermal inners, camisole tank inners and warm tights for layering. Cash on Delivery \u2014 delivery charges are confirmed on WhatsApp before dispatch.';}return true;}if(!fix()){var tries=0;var t=setInterval(function(){tries++;if(fix()||tries>40)clearInterval(t);},400);}})();
+
+setInterval(function(){var sec=document.getElementById('thermal-inners');if(!sec)return;var w=document.createTreeWalker(sec,NodeFilter.SHOW_TEXT);var n;while(n=w.nextNode()){if(n.textContent.trim()==='PACK OF 3')n.textContent='WINTER INNER';}},800);
