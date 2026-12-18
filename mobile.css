@@ -58,3 +58,27 @@
   .collage{grid-template-columns:minmax(0,1fr)!important}
   h1{font-size:1.85rem!important}
 }
+@media (max-width:760px){
+  .hero-grid{gap:24px!important}
+  .hero-grid>*{min-width:0}
+  /* Hero collage: un-stack the absolute desktop tiles into a plain grid */
+  .collage{display:grid!important;position:relative!important;height:auto!important;max-width:100%}
+  .collage figure{position:static!important;width:auto!important;max-width:100%;transform:none!important;margin:0!important}
+  .cod-badge{position:static!important;transform:none!important;grid-column:1/-1;justify-self:start;max-width:100%;white-space:normal}
+  .trust-in{grid-template-columns:minmax(0,1fr)!important;gap:12px!important}
+  section{padding:44px 0!important}
+  .filters{flex-wrap:wrap!important}
+  .filters button{max-width:100%;white-space:normal}
+  .card .pack-badge{left:12px!important;top:12px!important;max-width:calc(100% - 24px);white-space:normal}
+  .cat-head{gap:10px!important}
+  details{padding:4px 16px!important}
+  summary{gap:12px!important}
+  .order-overlay{padding:12px!important;align-items:flex-end!important}
+  .order-sheet{width:100%!important;max-width:100%!important;max-height:calc(100dvh - 24px)!important;border-radius:24px!important}
+  .order-head{padding:22px 52px 18px 18px!important}
+  .order-form{padding:20px 18px calc(24px + env(safe-area-inset-bottom))!important}
+  .field-row{grid-template-columns:minmax(0,1fr)!important}
+  .qty input{min-width:0}
+  .order-send{width:100%!important;white-space:normal}
+  .order-note{overflow-wrap:break-word}
+}
