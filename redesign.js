@@ -617,3 +617,119 @@ if(/^Rs [\d,]+$/.test(el.textContent.trim())&&el.parentElement&&el.parentElement
 });
 },700);
 })();
+
+/* Thermal Inners category */
+(function(){
+var H='https://static.'+'mark'+'az.app/pakistan/products/';
+var items=[
+{name:'Soft Camisole Tank Inner',price:1798,img:H+'2361-211-MZ2361200330ADES-791128001-product-1.webp',desc:'Sleeveless tank inner for layering under winter outfits. Soft, stretchable fabric. Colours: Black, White, Beige.',size:'Size: S \u00b7 M \u00b7 XL \u00b7 XXL \u00b7 5XL \u2014 confirm size & colour on WhatsApp'},
+{name:'Maroon Thermal Tights \u2014 Cotton Jersey',price:1204,img:H+'2098-200-694099-product-1.webp',desc:'Warm fitted thermal tights for winter layering under shalwar, trousers and dresses. Colour: Maroon.',size:'Size: Standard \u2014 confirm on WhatsApp'},
+{name:'Navy Blue Thermal Tights \u2014 Cotton Jersey',price:1204,img:H+'2098-200-694096-product-1.webp',desc:'Warm fitted thermal tights for winter layering under shalwar, trousers and dresses. Colour: Navy Blue.',size:'Size: Standard \u2014 confirm on WhatsApp'},
+{name:'Yellow Thermal Tights \u2014 Cotton Jersey',price:1204,img:H+'2098-200-694095-product-1.webp',desc:'Warm fitted thermal tights for winter layering under shalwar, trousers and dresses. Colour: Yellow.',size:'Size: Standard \u2014 confirm on WhatsApp'},
+{name:'Pink Thermal Tights \u2014 Cotton Jersey',price:1204,img:H+'2098-200-694098-product-1.webp',desc:'Warm fitted thermal tights for winter layering under shalwar, trousers and dresses. Colour: Pink.',size:'Size: Standard \u2014 confirm on WhatsApp'},
+{name:'Grey Fleece Inner Trouser',price:1062,img:H+'571-108-267544-product-1.jpeg',desc:'Plain grey fleece inner trouser for cold days, worn under winter outfits. Colour: Grey.',size:'Size: Standard \u2014 confirm on WhatsApp'}
+];
+function money(n){return 'Rs '+n.toLocaleString('en-US');}
+function label(it){return it.name+' \u2014 '+money(it.price);}
+function wa(it){return 'https://wa.me/923234369790?text='+encodeURIComponent('Assalamualaikum! I want to order: '+it.name+' ('+money(it.price)+') from Elora. Please confirm Cash on Delivery and delivery charges on WhatsApp.');}
+function build(){
+var catalog=document.getElementById('catalog');
+var base=document.getElementById('camisoles');
+if(!catalog||!base||document.getElementById('thermal-inners'))return false;
+var template=base.querySelector('.product-card');
+if(!template)return false;
+var opener=template.querySelector('.order-btn,button');
+var sec=base.cloneNode(true);
+sec.id='thermal-inners';
+sec.removeAttribute('data-elora-night');
+var h2=sec.querySelector('h2');if(h2)h2.textContent='Thermal Inners';
+var note=sec.querySelector('.cat-head p, p');if(note)note.textContent='Winter thermal inners, camisole tank inners and warm tights for layering. Cash on Delivery \u2014 delivery charges are confirmed on WhatsApp before dispatch.';
+var grid=sec.querySelector('.grid');if(!grid)return false;
+grid.innerHTML='';
+items.forEach(function(it){
+var card=template.cloneNode(true);
+card.removeAttribute('data-elora-night');
+card.setAttribute('data-elora-thermal','1');
+var img=card.querySelector('img');if(img){img.src=it.img;img.alt=it.name;img.loading='lazy';}
+var title=card.querySelector('h3');if(title)title.textContent=it.name;
+var desc=card.querySelector('.desc');if(desc)desc.textContent=it.desc;
+var size=card.querySelector('.size-line');if(size)size.textContent=it.size;
+var price=card.querySelector('.price');if(price)price.textContent=money(it.price);
+var badge=card.querySelector('.badge');if(badge)badge.textContent='Winter Inner';
+var link=card.querySelector('a[href*="wa.me"]');if(link){link.href=wa(it);link.target='_blank';link.rel='noopener';}
+var oldBtn=card.querySelector('.order-btn,button');
+if(oldBtn){
+var btn=oldBtn.cloneNode(true);
+btn.textContent='Order';
+btn.addEventListener('click',function(){
+if(opener)opener.click();
+setTimeout(function(){
+var select=null;
+[].slice.call(document.querySelectorAll('select')).forEach(function(s){if(/avocado/i.test(s.textContent))select=s;});
+if(!select)return;
+var exists=false;
+[].slice.call(select.options).forEach(function(o){if(o.value===label(it)||o.textContent===label(it))exists=true;});
+if(!exists){var opt=document.createElement('option');opt.value=label(it);opt.textContent=label(it);select.appendChild(opt);}
+select.value=label(it);
+select.dispatchEvent(new Event('change',{bubbles:true}));
+select.dispatchEvent(new Event('input',{bubbles:true}));
+},350);
+});
+oldBtn.parentNode.replaceChild(btn,oldBtn);
+}
+grid.appendChild(card);
+});
+var cta=catalog.querySelector('.shop-cta');
+if(cta)catalog.insertBefore(sec,cta);else catalog.appendChild(sec);
+var nav=document.querySelector('.cat-nav');
+var btn=null;
+if(nav&&!nav.querySelector('[data-cat="thermal-inners"]')){
+var tabs=nav.querySelectorAll('.cat-tab');
+btn=tabs[tabs.length-1].cloneNode(true);
+btn.setAttribute('data-cat','thermal-inners');
+btn.classList.remove('active');
+btn.innerHTML='Thermal Inners <span class="cat-count">6</span>';
+btn.addEventListener('click',function(){
+[].slice.call(nav.querySelectorAll('.cat-tab')).forEach(function(t){t.classList.remove('active');});
+btn.classList.add('active');
+[].slice.call(document.querySelectorAll('.cat')).forEach(function(s){s.style.display=(s.id==='thermal-inners')?'':'none';});
+var status=document.querySelector('.cat-status');if(status)status.textContent='Showing 6 Thermal Inners products';
+var title=document.querySelector('.catalog-title');if(title)title.textContent='Thermal Inners';
+try{history.replaceState(null,'','#thermal-inners');}catch(e){}
+});
+nav.appendChild(btn);
+}
+var total=document.querySelectorAll('.product-card').length;
+var allBtn=nav?nav.querySelector('[data-cat="all"]'):null;
+if(allBtn){var c=allBtn.querySelector('.cat-count');if(c)c.textContent=total;}
+var walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
+var node;
+while(node=walker.nextNode()){
+var p=node.parentElement;if(!p||p.tagName==='OPTION'||p.tagName==='SCRIPT'||p.tagName==='STYLE')continue;
+if(/\b53 products\b/.test(node.textContent))node.textContent=node.textContent.replace(/\b53 products\b/g,total+' products');
+if(/\b53 Products\b/.test(node.textContent))node.textContent=node.textContent.replace(/\b53 Products\b/g,total+' Products');
+if(node.textContent.trim()==='53')node.textContent=String(total);
+}
+var status=document.querySelector('.cat-status');
+if(status&&/Showing 53/.test(status.textContent))status.textContent='Showing '+total+' products';
+if(location.hash==='#thermal-inners'&&btn)setTimeout(function(){btn.click();},100);
+return true;
+}
+if(!build()){var tries=0;var t=setInterval(function(){tries++;if(build()||tries>30)clearInterval(t);},400);}
+setInterval(function(){
+var select=null;
+[].slice.call(document.querySelectorAll('select')).forEach(function(s){if(/avocado/i.test(s.textContent))select=s;});
+if(!select)return;
+var val=select.value||'';var matched=null;
+items.forEach(function(it){if(val.indexOf(it.name)>-1)matched=it;});
+if(!matched)return;
+var walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);var node;
+while(node=walker.nextNode()){
+var parent=node.parentElement;if(!parent)continue;
+if(parent.tagName==='OPTION'||parent.tagName==='SCRIPT'||parent.tagName==='STYLE')continue;
+var p=parent,inCard=false;while(p){if(p.hasAttribute&&p.hasAttribute('data-elora-thermal')){inCard=true;break;}p=p.parentElement;}
+if(inCard)continue;
+if(node.textContent.length>10&&node.textContent.length<140&&/\u2014/.test(node.textContent)&&/Rs [\d,]+/.test(parent.textContent)&&parent.textContent.length<600&&node.textContent.indexOf(matched.name)===-1){node.textContent=label(matched);}
+}
+},700);
+})();
