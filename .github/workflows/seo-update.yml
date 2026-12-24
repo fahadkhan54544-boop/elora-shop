@@ -1,0 +1,73 @@
+name: Elora SEO update
+on:
+  push:
+    paths:
+      - '.github/workflows/seo-update.yml'
+permissions:
+  contents: write
+jobs:
+  seo:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Apply SEO updates
+        run: |
+          python3 - <<'PY'
+          import pathlib, re, json, os
+          title = 'Elora | Women Undergarments Pakistan - Bra & Panty Online COD'
+          desc = 'Shop women undergarments in Pakistan at Elora: bras, panties, lingerie sets, nightwear and thermal inners. Buy bra and panty online in Pakistan with Cash on Delivery (COD). Order on WhatsApp.'
+          url = 'https://shopelora.vercel.app/'
+          img = 'https://shopelora.vercel.app/images/elora-night-pink-bow.webp'
+          ld = {'@context': 'https://schema.org', '@type': 'Store', 'name': 'Elora', 'url': url, 'image': img, 'description': desc, 'areaServed': {'@type': 'Country', 'name': 'Pakistan'}, 'currenciesAccepted': 'PKR', 'paymentAccepted': 'Cash on Delivery'}
+          block = '\n'.join([
+            '<meta name="keywords" content="women undergarments Pakistan, bra panty online Pakistan, buy bra online Pakistan, panties online Pakistan, lingerie sets Pakistan, nightwear Pakistan, thermal inners Pakistan, cash on delivery COD Pakistan, Elora">',
+            '<meta name="robots" content="index, follow, max-image-preview:large">',
+            '<link rel="canonical" href="' + url + '">',
+            '<meta property="og:type" content="website">',
+            '<meta property="og:site_name" content="Elora">',
+            '<meta property="og:locale" content="en_PK">',
+            '<meta property="og:title" content="' + title + '">',
+            '<meta property="og:description" content="' + desc + '">',
+            '<meta property="og:url" content="' + url + '">',
+            '<meta property="og:image" content="' + img + '">',
+            '<meta name="twitter:card" content="summary_large_image">',
+            '<meta name="twitter:title" content="' + title + '">',
+            '<meta name="twitter:description" content="' + desc + '">',
+            '<meta name="twitter:image" content="' + img + '">',
+            '<script type="application/ld+json">' + json.dumps(ld) + '</script>',
+          ])
+          p = pathlib.Path('index.html')
+          s = p.read_text()
+          s = re.sub(r'<meta name="description" content="[^"]*">', '<meta name="description" content="' + desc + '">', s, count=1)
+          s = re.sub(r'<title>.*?</title>', '<title>' + title + '</title>', s, count=1, flags=re.S)
+          if 'rel="canonical"' not in s:
+              s = s.replace('</title>', '</title>\n' + block, 1)
+          p.write_text(s)
+          for name in ['redesign.js']:
+              q = pathlib.Path(name)
+              if q.exists():
+                  t = q.read_text()
+                  t = t.replace('Elora Pakistan | Bras, Panties, Nightwear & Thermal Inners - Cash on Delivery', title)
+                  t = t.replace('https://shopelora.vercel.app/images/og-elora.jpg', img)
+                  t = re.sub(r"(meta\('description',\s*')[^']*(')", r'\g<1>' + desc + r'\g<2>', t)
+                  t = re.sub(r"(meta\('og:description',\s*')[^']*(')", r'\g<1>' + desc + r'\g<2>', t)
+                  t = re.sub(r"(meta\('twitter:description',\s*')[^']*(')", r'\g<1>' + desc + r'\g<2>', t)
+                  q.write_text(t)
+          sm = pathlib.Path('sitemap.xml')
+          if sm.exists():
+              x = sm.read_text()
+              x = re.sub(r'(<loc>https://shopelora\.vercel\.app/</loc>)(?!\s*<lastmod>)', r'\g<1><lastmod>2026-12-24</lastmod>', x, count=1)
+              sm.write_text(x)
+          rb = pathlib.Path('robots.txt')
+          r = rb.read_text() if rb.exists() else 'User-agent: *\nAllow: /\n'
+          if 'Sitemap:' not in r:
+              r = r.rstrip() + '\nSitemap: https://shopelora.vercel.app/sitemap.xml\n'
+          rb.write_text(r)
+          os.remove('.github/workflows/seo-update.yml')
+          PY
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A
+          git diff --cached --stat
+          git commit -m 'Improve Elora SEO: title, meta, Open Graph, JSON-LD Store, sitemap'
+          git push
